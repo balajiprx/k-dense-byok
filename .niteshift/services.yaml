@@ -1,0 +1,13 @@
+services:
+  - name: web
+    cwd: web
+    command: bash ../.niteshift/files/dev --hostname 127.0.0.1 --port 3000
+    port: 3000
+    environment:
+      - name: NEXT_PUBLIC_ADK_API_URL
+        value: /kady-api
+
+  # Only publish the UI. Next proxies browser requests to this loopback service.
+  - name: server
+    cwd: server
+    command: bash ../.niteshift/files/dev

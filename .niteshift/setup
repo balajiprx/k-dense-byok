@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Reuse cached installs until the lockfile, manifest or postinstall hook changes.
+for app in server web; do
+  (
+    cd "$app"
+    inputs=(package.json package-lock.json)
+    if [[ $app == server ]]; then inputs+=(scripts/patch-subagents.mjs); fi
+    digest=$(sha256sum "${inputs[@]}")
+    stamp=node_modules/.niteshift-deps
+    if [[ ! -f $stamp || $(cat "$stamp") != "$digest" ]]; then
+      npm ci --no-audit --no-fund
+      printf '%s\n' "$digest" > "$stamp"
+    fi
+  )
+done
+
+# Seed the default project, skills and uv environments.
+npm --prefix server run prep
