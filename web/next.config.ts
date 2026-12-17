@@ -38,4 +38,14 @@ const nextConfig: NextConfig = {
   },
 };
 
+// A remote dev preview needs a same-origin path to the loopback API.
+if (process.env.NEXT_PUBLIC_ADK_API_URL === "/kady-api" && process.env.NITESHIFT_PORT_3000_URL) {
+  nextConfig.allowedDevOrigins = [new URL(process.env.NITESHIFT_PORT_3000_URL).hostname];
+  nextConfig.rewrites = async () => [
+    { source: "/kady-api/:path*", destination: "http://127.0.0.1:8000/:path*" },
+  ];
+  // Allow long agent streams and the backend's multipart upload limit.
+  nextConfig.experimental = { proxyTimeout: 3_600_000, proxyClientMaxBodySize: "1gb" };
+}
+
 export default nextConfig;

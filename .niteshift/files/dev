@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The task that first registers port 3000 may predate its URL variable.
+if [[ -z ${NITESHIFT_PORT_3000_URL:-} ]]; then
+  NITESHIFT_PORT_3000_URL=$(ns services status --json |
+    jq -er '.services[] | select(.name == "web") | .userAccessiblePreview')
+fi
+export NITESHIFT_PORT_3000_URL
+export KADY_ALLOWED_ORIGINS="$NITESHIFT_PORT_3000_URL"
+exec npm run dev -- "$@"
